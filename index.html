@@ -1,0 +1,1023 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>N1 練習</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23fff'/%3E%3Cellipse cx='16' cy='16' rx='8' ry='11' fill='none' stroke='%23d9502f' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=BIZ+UDPMincho&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none!important}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1a18);--ink:light-dark(#232323,#f1ebe6);--line:light-dark(#d9502f,#ff8a6b);--primary:light-dark(#b23c1c,#ff8a6b);--tint:light-dark(#fdece6,#3a2620);--ok:light-dark(#2457a6,#8fb4ff);--bad:light-dark(#b3261e,#ff9d94);--paper:light-dark(#fff,#24201d);--mark:light-dark(#111,#e9e2dc)}*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'BIZ UDPGothic','Microsoft JhengHei',sans-serif}body:before{content:'';position:fixed;left:0;top:60px;bottom:0;width:8px;background:repeating-linear-gradient(var(--mark) 0 6px,transparent 6px 22px)}header,main,footer{max-width:760px;margin:auto;padding:16px 24px}header,footer{border-bottom:3px solid var(--line)}footer{border-top:3px solid var(--line);border-bottom:0;font-size:13px}button,input,select,textarea{font:inherit;min-height:44px}button{padding:8px 16px;border:2px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ok);outline-offset:2px}input.txt{display:block;width:100%;margin:4px 0 12px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}.primary{background:var(--primary);border-color:var(--primary);color:var(--paper)}.big{font-size:44px;font-weight:bold}.bar{border-bottom:1px solid var(--line);display:flex;justify-content:space-between}.meter{display:grid;grid-template-columns:5em 1fr 3em;gap:8px;align-items:center}.track{height:14px;border:1px solid var(--line);position:relative}.track:after{content:'';position:absolute;left:31.7%;top:-4px;bottom:-4px;border-left:2px solid var(--ink)}.fill{height:100%;background:var(--ok)}.buttons{display:flex;flex-wrap:wrap;gap:8px}.note{font-size:13px}.error{color:var(--bad)}.demo{background:var(--tint);padding:8px;text-align:center}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+select,textarea{padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+[role=dialog] label{display:block;margin:8px 0}[role=dialog] textarea{display:block;width:100%}
+.check{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.check input{min-height:0;width:20px;height:20px}
+
+.option{display:block;width:100%;min-height:46px;text-align:left;margin:6px 0}.circle{display:inline-block;border:1px solid;border-radius:50%;padding:0 9px}.selected{background:var(--tint)}.correct{border-color:var(--ok)}.incorrect{border-color:var(--bad);text-decoration:line-through}.passage{max-height:240px;overflow:auto;white-space:pre-wrap}.slot{display:inline-block;border-bottom:2px solid;margin:4px;min-width:3em}.evidence{background:#ffe577;color:#111}#toast{position:fixed;bottom:20px;left:20%;background:var(--ink);color:var(--paper);padding:10px}
+#player{display:flex;align-items:center;flex-wrap:wrap;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px}#player:empty{display:none}#player progress{flex:1;min-width:80px;height:6px;accent-color:var(--line)}#actions [aria-pressed=true],.earned{background:var(--tint);border-color:var(--line)}.unearned{opacity:.7}#list p{display:grid;grid-template-columns:1fr auto;gap:10px;padding:8px 0;border-bottom:1px solid var(--tint)}#actions .translation{display:block;font-size:13px}
+</style></head><body><header><h1>N1 練習</h1></header><main id="app"></main><footer><div>題目由 AI 產生並經驗算，非 JLPT 官方題</div><div>音声は合成音声です（暫定：VOICEVOX:ナースロボ＿タイプＴ／VOICEVOX:玄野武宏／VOICEVOX:冥鳴ひまり）</div><div>字型：BIZ UDPGothic／BIZ UDPMincho（OFL）</div></footer><!-- MOCK_BACKEND -->
+<script>
+const CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbwQjVewENFZrnySsFtEuBB_Sc0UubHb_HslrFt8T2adBN7oY3Jwo10prcFv_tyBwJ1J/exec' };
+const sections = ['rec', 'review', 'causes', 'mock', 'meta'];
+const store = {
+  get(n) {
+    try {
+      return JSON.parse(localStorage.getItem('n1q:' + n));
+    } catch {
+      return null;
+    }
+  },
+  set(n, v) {
+    localStorage.setItem('n1q:' + n, JSON.stringify(v));
+  },
+};
+const N1Q = (window.N1Q = { store, now: () => Date.now(), createAudio: (src) => new Audio(src) });
+const app = document.getElementById('app');
+let syncing = null;
+function apiURL() {
+  return new URLSearchParams(location.search).get('api') || store.get('api') || CONFIG.API_URL;
+}
+async function api(action, data = {}) {
+  const url = apiURL();
+  if (!url) throw Error('no backend');
+  if (url === 'mock://gas') {
+    if (!window.__n1qMock) throw Error('mock unavailable');
+    return window.__n1qMock({ action, ...data });
+  }
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify({ action, ...data }),
+  });
+  return r.json();
+}
+let syncTimer;
+function write(sec, id, value) {
+  if (!sections.includes(sec)) throw Error('section');
+  const data = store.get(sec) || {};
+  data[id] = { ...value, ts: value.ts ?? N1Q.now() };
+  store.set(sec, data);
+  const dirty = store.get('dirty') || [];
+  const key = sec + ':' + id;
+  if (!dirty.includes(key)) dirty.push(key);
+  store.set('dirty', dirty);
+  if (!syncTimer)
+    syncTimer = setTimeout(() => {
+      syncTimer = null;
+      syncNow();
+    }, 60000);
+}
+function merge(remote) {
+  const dirty = store.get('dirty') || [];
+  for (const sec of sections) {
+    const local = store.get(sec) || {},
+      server = remote?.[sec] || {};
+    for (const [id, v] of Object.entries(server))
+      if (!local[id] || Number(v.ts) > Number(local[id].ts)) local[id] = v;
+    for (const [id, v] of Object.entries(local))
+      if (!server[id] || Number(v.ts) > Number(server[id].ts)) {
+        const key = sec + ':' + id;
+        if (!dirty.includes(key)) dirty.push(key);
+      }
+    store.set(sec, local);
+  }
+  store.set('dirty', dirty);
+}
+async function syncNow() {
+  if (syncing) return syncing;
+  const player = store.get('player');
+  if (!player) return;
+  syncing = (async () => {
+    const dirty = store.get('dirty') || [],
+      changes = {};
+    for (const key of dirty) {
+      const at = key.indexOf(':'),
+        sec = key.slice(0, at),
+        id = key.slice(at + 1),
+        v = (store.get(sec) || {})[id];
+      if (v) {
+        changes[sec] ||= {};
+        changes[sec][id] = v;
+      }
+    }
+    try {
+      const r = await api('sync', { code: player.code, baseRev: store.get('rev') || 0, changes });
+      if (!r.ok) return;
+      store.set('rev', r.rev);
+      const remaining = (store.get('dirty') || []).filter((key) => {
+        const at = key.indexOf(':'),
+          sec = key.slice(0, at),
+          id = key.slice(at + 1);
+        return (
+          !changes[sec]?.[id] ||
+          JSON.stringify((store.get(sec) || {})[id]) !== JSON.stringify(changes[sec][id])
+        );
+      });
+      store.set('dirty', remaining);
+      merge(r.progress);
+    } catch (e) {}
+  })();
+  try {
+    await syncing;
+  } finally {
+    syncing = null;
+  }
+}
+function go(page) {
+  if (typeof quiz !== 'undefined' && quiz) {
+    clearInterval(quiz.timer);
+    clearInterval(quiz.readTimer);
+    quiz.audioState?.audio.pause();
+    quiz = null;
+  }
+  if (page === 'home') home();
+  else if (page === 'settings') settings();
+  else login();
+  if (page !== 'login') syncNow();
+}
+function login() {
+  app.innerHTML =
+    '<h2>進入練習</h2><form id="login"><label>邀請碼<input class="txt" name="code" required></label><label>暱稱<input class="txt" name="name" required></label><button class="primary">進入</button></form><p id="err" class="error"></p>';
+  if (!apiURL()) document.getElementById('err').textContent = '尚未設定後端網址';
+  document.getElementById('login').onsubmit = async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target),
+      code = String(f.get('code')).trim(),
+      name = String(f.get('name')).trim();
+    try {
+      const r = await api('login', { code, name });
+      if (!r.ok) {
+        document.getElementById('err').textContent =
+          r.error === 'disabled' ? '這組邀請碼已停用，請向發碼的人要新的。' : '邀請碼無效';
+        return;
+      }
+      const previous = store.get('player');
+      if (!previous || previous.code !== code) {
+        for (const key of [...sections, 'dirty', 'rev', 'flags']) store.set(key, null);
+      }
+      store.set('player', { code, name: r.name, lastCode: code });
+      merge(r.progress);
+      await syncFlags();
+      store.set('rev', r.rev);
+      navigator.storage?.persist?.().catch(() => {});
+      go('home');
+    } catch {
+      document.getElementById('err').textContent = apiURL()
+        ? '無法連線，請稍後再試'
+        : '尚未設定後端網址';
+    }
+  };
+}
+function exportProgress() {
+  return Object.fromEntries(sections.map((s) => [s, store.get(s) || {}]));
+}
+function importProgress(data) {
+  for (const sec of sections)
+    for (const [id, v] of Object.entries(data[sec] || {}))
+      if (v && typeof v === 'object' && Number.isFinite(v.ts)) write(sec, id, v);
+}
+function settings() {
+  app.innerHTML =
+    '<h2>設定</h2><label class="check"><input type="checkbox" id="furigana"> 預設顯示振假名</label><div class="buttons"><button id="export">匯出進度 JSON</button><label>匯入進度 JSON <input id="import" type="file" accept="application/json"></label><button id="logout">登出</button><button id="back">返回</button></div><p id="notice" role="status"></p>';
+  const checkbox = document.getElementById('furigana');
+  checkbox.checked = (store.get('settings') || {}).furigana !== false;
+  checkbox.onchange = () =>
+    store.set('settings', { ...(store.get('settings') || {}), furigana: checkbox.checked });
+  document.getElementById('export').onclick = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(
+      new Blob([JSON.stringify(exportProgress())], { type: 'application/json' }),
+    );
+    a.download = 'n1q-progress.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  document.getElementById('import').onchange = async (e) => {
+    try {
+      importProgress(JSON.parse(await e.target.files[0].text()));
+      document.getElementById('notice').textContent = '已匯入';
+      syncNow();
+    } catch {
+      document.getElementById('notice').textContent = '匯入失敗';
+    }
+  };
+  document.getElementById('logout').onclick = async () => {
+    await syncNow();
+    const player = store.get('player');
+    store.set('player', null);
+    store.set('lastCode', player?.code);
+    go('login');
+  };
+  document.getElementById('back').onclick = () => go('home');
+}
+const pendingData = {};
+window.__n1qData = (name, data) => {
+  if (pendingData[name]) pendingData[name](data);
+};
+async function loadData(name) {
+  try {
+    const r = await fetch('data/' + name + '.json');
+    if (!r.ok) throw Error();
+    return await r.json();
+  } catch {
+    return new Promise((resolve, reject) => {
+      pendingData[name] = resolve;
+      const s = document.createElement('script');
+      s.src = 'data/' + name + '.js';
+      s.onerror = reject;
+      document.head.append(s);
+    });
+  }
+}
+async function syncFlags() {
+  const player = store.get('player');
+  if (!player) return;
+  try {
+    const r = await api('flags', { code: player.code });
+    if (r.ok) store.set('flags', [...new Set([...(store.get('flags') || []), ...r.ids])]);
+  } catch {}
+}
+function toast(message) {
+  let node = document.getElementById('toast');
+  if (!node) {
+    node = document.createElement('div');
+    node.id = 'toast';
+    node.setAttribute('role', 'status');
+    document.body.append(node);
+  }
+  node.textContent = message;
+  setTimeout(() => node.remove(), 3500);
+}
+function speak(text) {
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+  const voice = speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith('ja'));
+  if (!voice) return;
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.voice = voice;
+  speechSynthesis.speak(utterance);
+}
+function renderText(s, { furigana = true } = {}) {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/&lt;(\/?)u&gt;/g, '<$1u>')
+    .replace(/\{([^{}|]+)\|([^{}|]+)\}/g, (_, base, reading) =>
+      furigana ? `<ruby>${base}<rt>${reading}</rt></ruby>` : base,
+    );
+}
+function renderQuestionLine(q) {
+  return renderText(q.q.replace(/\{slots\}/g, '＿＿'), {
+    furigana: (store.get('settings') || {}).furigana !== false && !q.furiganaOff,
+  });
+}
+function recordAnswer(q, picked, correct) {
+  const old = (store.get('rec') || {})[q.id] || {};
+  write('rec', q.id, {
+    seen: (old.seen || 0) + 1,
+    wrong: (old.wrong || 0) + (correct ? 0 : 1),
+    st: correct ? 'ok' : 'ng',
+    picked,
+    sec: q.sec,
+    type: q.type,
+  });
+  const oldReview = (store.get('review') || {})[q.id];
+  if (!correct) write('review', q.id, { stage: 0, due: N1Q.now() + 86400000 });
+  else if (quiz?.mode === 'review' && oldReview) {
+    const stage = oldReview.stage || 0;
+    write(
+      'review',
+      q.id,
+      stage >= 2
+        ? { gone: true }
+        : { stage: stage + 1, due: N1Q.now() + (stage === 0 ? 3 : 7) * 86400000 },
+    );
+  }
+  updateStreak();
+}
+let quiz;
+async function startQuiz(type) {
+  app.textContent = '載入中…';
+  try {
+    const data = await N1Q.loadData(type);
+    const passages = ['bunsho', 'tanbun', 'chubun'].includes(type)
+      ? await N1Q.loadData('passages')
+      : [];
+    const flags = store.get('flags') || [],
+      rec = store.get('rec') || {};
+    const questions = data
+      .filter((q) => !flags.includes(q.id))
+      .sort(
+        (a, b) =>
+          (!rec[a.id] ? 0 : rec[a.id].wrong ? 1 : 2) - (!rec[b.id] ? 0 : rec[b.id].wrong ? 1 : 2),
+      )
+      .slice(0, 10);
+    const grouped = [];
+    for (const q of questions) {
+      if (q.passageId && grouped.some((item) => item.passageId === q.passageId)) continue;
+      if (q.passageId)
+        grouped.push(
+          ...questions
+            .filter((item) => item.passageId === q.passageId)
+            .sort((a, b) => (a.blank || 0) - (b.blank || 0)),
+        );
+      else grouped.push(q);
+    }
+    questions.splice(0, questions.length, ...grouped);
+    quiz = {
+      questions,
+      passages,
+      index: 0,
+      score: 0,
+      selected: null,
+      order: [],
+      done: false,
+      furigana: (store.get('settings') || {}).furigana !== false,
+    };
+    if (!questions.length) throw Error('empty');
+    showQuestion();
+  } catch {
+    app.innerHTML = '<p>這個題型還沒有題目。</p><button id="back">返回</button>';
+    document.getElementById('back').onclick = () => go('home');
+  }
+}
+function showQuestion(focus) {
+  const q = quiz.questions[quiz.index],
+    f = quiz.furigana && !q.furiganaOff;
+  if (quiz.mode === 'mock' && N1Q.now() - quiz.started >= 2400000) {
+    finishMock();
+    return;
+  }
+  app.innerHTML = `<p>${quiz.index + 1} / ${quiz.questions.length}</p><div id="timer"></div><div id="passage"></div><div id="question"></div><div id="player"></div><div id="slots"></div><div id="options"></div><div id="actions"></div>`;
+  if (quiz.mode === 'mock') updateTimer();
+  if (['sokuji', 'kadai', 'point'].includes(q.type)) renderPlayer(q);
+  const passage = quiz.passages.find((p) => p.id === q.passageId);
+  if (passage) {
+    const box = document.getElementById('passage');
+    const label = document.createElement('label');
+    label.className = 'check';
+    label.textContent = '顯示振假名 ';
+    const toggle = document.createElement('input');
+    toggle.type = 'checkbox';
+    toggle.checked = quiz.furigana;
+    toggle.onchange = () => {
+      quiz.furigana = toggle.checked;
+      showQuestion('toggle');
+    };
+    label.append(toggle);
+    box.append(label);
+    const text = document.createElement('div');
+    text.className = 'passage';
+    text.innerHTML = renderText(passage.text, { furigana: f });
+    if (q.type === 'bunsho') {
+      const marker = '\uFF3B' + q.blank + '\uFF3D';
+      const walker = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        const at = node.data.indexOf(marker);
+        if (at < 0) continue;
+        const range = document.createRange();
+        range.setStart(node, at);
+        range.setEnd(node, at + marker.length);
+        range.surroundContents(document.createElement('strong'));
+        break;
+      }
+    }
+    box.append(text);
+    if (quiz.done && q.evidence) {
+      const walker = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let n,
+        plain = '';
+      while ((n = walker.nextNode())) {
+        if (n.parentElement.closest('rt')) continue;
+        nodes.push({ node: n, start: plain.length });
+        plain += n.data;
+      }
+      const at = plain.indexOf(q.evidence);
+      if (at >= 0) {
+        const end = at + q.evidence.length;
+        for (const item of nodes) {
+          const a = Math.max(0, at - item.start),
+            b = Math.min(item.node.length, end - item.start);
+          if (b > a) {
+            const range = document.createRange();
+            range.setStart(item.node, a);
+            range.setEnd(item.node, b);
+            const mark = document.createElement('mark');
+            mark.className = 'evidence';
+            range.surroundContents(mark);
+          }
+        }
+        text.querySelector('mark')?.scrollIntoView?.({ block: 'nearest' });
+      }
+    }
+  }
+  const question = document.getElementById('question');
+  const parts = q.q.split('{slots}');
+  question.innerHTML = renderText(parts[0], { furigana: f });
+  if (q.type === 'narabe') {
+    const slots = document.getElementById('slots');
+    question.append(slots);
+    for (let i = 0; i < 4; i++) {
+      const span = document.createElement('span');
+      span.className = 'slot';
+      span.innerHTML =
+        (i === q.starPos - 1 ? '★ ' : '') + renderText(q.o[quiz.order[i]] || '　', { furigana: f });
+      slots.append(span);
+    }
+    slots.insertAdjacentHTML(
+      'afterend',
+      renderText(parts.slice(1).join('{slots}'), { furigana: f }),
+    );
+  } else if (parts.length > 1) {
+    question.insertAdjacentHTML(
+      'beforeend',
+      renderText(parts.slice(1).join('{slots}'), { furigana: f }),
+    );
+  }
+  const options = document.getElementById('options');
+  q.o.forEach((option, i) => {
+    const row = document.createElement('div');
+    const button = document.createElement('button');
+    button.className = 'option';
+    if (q.type === 'narabe' ? quiz.order.includes(i) : quiz.selected === i)
+      button.classList.add('selected');
+    if (quiz.done && option === q.a) button.classList.add('correct');
+    if (quiz.done && q.type !== 'narabe' && quiz.selected === i && option !== q.a)
+      button.classList.add('incorrect');
+    button.innerHTML = `<span class="circle">${i + 1}</span> ${q.type === 'sokuji' && !quiz.done ? '' : renderText(option, { furigana: f })}`;
+    button.disabled = quiz.done || (q.type === 'narabe' && quiz.order.includes(i));
+    button.onclick = () => {
+      if (q.type === 'narabe') quiz.order.push(i);
+      else quiz.selected = i;
+      showQuestion(i);
+    };
+    row.append(button);
+    if (quiz.done) {
+      const why = document.createElement('p');
+      why.innerHTML = renderText(q.whyEach?.[i] || '', { furigana: f });
+      if (q.trap?.[i] && option !== q.a) why.prepend(document.createTextNode(q.trap[i] + '：'));
+      row.append(why);
+    }
+    options.append(row);
+  });
+  const actions = document.getElementById('actions');
+  function button(label, fn, disabled = false) {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.onclick = fn;
+    b.disabled = disabled;
+    actions.append(b);
+  }
+  if (!quiz.done) {
+    if (q.type === 'narabe')
+      button('重排', () => {
+        quiz.order = [];
+        showQuestion('first');
+      });
+    button(
+      '確定',
+      () => {
+        const picked = q.type === 'narabe' ? q.o[quiz.order[q.starPos - 1]] : q.o[quiz.selected];
+        const correct = picked === q.a;
+        recordAnswer(q, picked, correct);
+        if (correct) quiz.score++;
+        if (quiz.mode === 'mock') {
+          quiz.answers.push({ q, picked, correct });
+          nextQuestion();
+          return;
+        }
+        quiz.done = true;
+        showQuestion('next');
+      },
+      q.type === 'narabe' ? quiz.order.length !== 4 : quiz.selected === null,
+    );
+  } else {
+    if (q.script) renderTranscript(q, actions);
+    if (q.type === 'narabe') {
+      const p = document.createElement('p');
+      p.innerHTML = '正確語序：' + renderText(q.pieces.join(' '), { furigana: f });
+      actions.append(p);
+    }
+    if (q.credit) {
+      const p = document.createElement('p');
+      p.innerHTML = renderText(q.credit, { furigana: f });
+      actions.append(p);
+    }
+    button('回報這題', () => reportQuestion(q));
+    button(quiz.index === quiz.questions.length - 1 ? '看結果' : '下一題', nextQuestion);
+  }
+  const optionsList = [...options.querySelectorAll('.option')];
+  let target;
+  if (typeof focus === 'number') {
+    target = optionsList[focus];
+    if (target?.disabled)
+      target =
+        optionsList.find((option) => !option.disabled) ||
+        [...actions.querySelectorAll('button')].find((b) => b.textContent === '確定');
+  } else if (focus === 'first') target = optionsList.find((option) => !option.disabled);
+  else if (focus === 'next') target = actions.querySelector('button:last-of-type');
+  else if (focus === 'toggle') target = document.querySelector('#passage input[type=checkbox]');
+  target?.focus();
+}
+function reportQuestion(q) {
+  const dialog = document.createElement('div');
+  dialog.setAttribute('role', 'dialog');
+  dialog.innerHTML =
+    '<h2>回報這題</h2><form><label>原因 <select name="reason"><option>兩個都對</option><option>答案標錯</option><option>日文不自然</option><option>音檔讀錯字</option></select></label><label>補充文字 <textarea name="note" maxlength="500"></textarea></label><button>送出</button><button type="button" id="cancel">取消</button></form><p role="status"></p>';
+  app.append(dialog);
+  dialog.querySelector('#cancel').onclick = () => dialog.remove();
+  dialog.querySelector('form').onsubmit = async (e) => {
+    e.preventDefault();
+    const form = new FormData(e.target);
+    store.set('flags', [...new Set([...(store.get('flags') || []), q.id])]);
+    try {
+      await api('report', {
+        code: store.get('player')?.code,
+        qid: q.id,
+        reason: form.get('reason'),
+        note: form.get('note'),
+      });
+    } catch {}
+    dialog.querySelector('[role=status]').textContent =
+      '已送出，這題先暫停出題，定期掃題會重新判讀。';
+  };
+}
+
+const typeNames = {
+  kanji: '漢字読み',
+  bunmyaku: '文脈規定',
+  iikae: '言い換え類義',
+  yoho: '用法',
+  bunpo: '文法形式の判断',
+  narabe: '並べ替え',
+  bunsho: '文章の文法',
+  tanbun: '短文',
+  chubun: '中文',
+  sokuji: '即時応答',
+  kadai: '課題理解',
+  point: 'ポイント理解',
+};
+const sectionNames = { goi: '言語知識', dokkai: '讀解', choukai: '聽解' };
+function dateKey(t) {
+  const d = new Date(t);
+  return [
+    d.getFullYear(),
+    String(d.getMonth() + 1).padStart(2, '0'),
+    String(d.getDate()).padStart(2, '0'),
+  ].join('-');
+}
+function yesterday(t) {
+  const d = new Date(t);
+  d.setDate(d.getDate() - 1);
+  return dateKey(d);
+}
+function streak() {
+  const s = (store.get('meta') || {}).streak?.v;
+  return s && (s.last === dateKey(N1Q.now()) || s.last === yesterday(N1Q.now())) ? s.days : 0;
+}
+function updateStreak() {
+  const s = (store.get('meta') || {}).streak?.v || {},
+    today = dateKey(N1Q.now());
+  if (s.last === today) return;
+  write('meta', 'streak', {
+    v: { days: s.last === yesterday(N1Q.now()) ? (s.days || 0) + 1 : 1, last: today },
+  });
+}
+function dueEntries() {
+  const flags = store.get('flags') || [];
+  return Object.entries(store.get('review') || {}).filter(
+    ([id, v]) => !v.gone && v.due <= N1Q.now() && !flags.includes(id),
+  );
+}
+function meter(sec, n, ok) {
+  const pct = n ? (100 * ok) / n : 0,
+    low = n && ok / n < 19 / 60;
+  return `<div class="meter ${low ? 'error' : ''}"><span>${sectionNames[sec]}</span><div class="track"><div class="fill" style="width:${pct}%;${low ? 'background:var(--bad)' : ''}"></div></div><span>${n ? Math.round(pct) + '%' : '—'}</span></div>`;
+}
+function home() {
+  syncFlags();
+  const rec = Object.values(store.get('rec') || {}),
+    reviews = Object.values(store.get('review') || {}),
+    days = streak();
+  app.innerHTML =
+    '<div class="bar"><b>今天</b><button id="settings">設定</button></div><div class="big">' +
+    dueEntries().length +
+    '</div><p>題到期要複習（1→3→7 天）</p><button id="review" class="primary">開始今日複習</button><h2>分科正確率</h2><div id="meters"></div><p class="note">直線是 19/60（約 32%）的門檻參考，這裡只顯示正確率。</p><h2>題型練習</h2><div id="types"></div><h2>分科小模擬</h2><button id="mock">開始小模擬</button><p>連續 ' +
+    days +
+    ' 天</p><h2>徽章</h2><div id="badges"></div>';
+  for (const sec of Object.keys(sectionNames)) {
+    const rows = rec.filter((r) => r.sec === sec),
+      n = rows.reduce((s, r) => s + (r.seen || 0), 0),
+      wrong = rows.reduce((s, r) => s + (r.wrong || 0), 0);
+    document.getElementById('meters').insertAdjacentHTML('beforeend', meter(sec, n, n - wrong));
+    const section = document.createElement('section');
+    section.innerHTML = '<h3>' + sectionNames[sec] + '</h3>';
+    const box = document.createElement('div');
+    box.className = 'buttons';
+    for (const [type, name] of Object.entries(typeNames)) {
+      const group = ['kanji', 'bunmyaku', 'iikae', 'yoho', 'bunpo', 'narabe', 'bunsho'].includes(
+        type,
+      )
+        ? 'goi'
+        : ['tanbun', 'chubun'].includes(type)
+          ? 'dokkai'
+          : 'choukai';
+      if (group !== sec) continue;
+      const b = document.createElement('button');
+      b.textContent = name;
+      b.onclick = () => startQuiz(type);
+      box.append(b);
+    }
+    section.append(box);
+    document.getElementById('types').append(section);
+  }
+  const badges = [
+    ['初次作答', rec.length > 0],
+    ['連續 3 天', days >= 3],
+    ['連續 7 天', days >= 7],
+    ['累計 100 題', rec.reduce((s, r) => s + (r.seen || 0), 0) >= 100],
+    ['複習畢業 10 題', reviews.filter((r) => r.gone).length >= 10],
+    ['完成小模擬', Object.keys(store.get('mock') || {}).length > 0],
+  ];
+  for (const [name, earned] of badges) {
+    const p = document.createElement('p');
+    p.className = earned ? 'earned' : 'unearned';
+    p.textContent = name + (earned ? '（已獲得）' : '（未獲得）');
+    document.getElementById('badges').append(p);
+  }
+  document.getElementById('review').onclick = reviewList;
+  document.getElementById('mock').onclick = prepareMock;
+  document.getElementById('settings').onclick = () => go('settings');
+}
+function initQuiz(questions, passages, mode) {
+  quiz = {
+    questions,
+    passages,
+    index: 0,
+    score: 0,
+    selected: null,
+    order: [],
+    done: false,
+    furigana: (store.get('settings') || {}).furigana !== false,
+    mode,
+  };
+}
+async function reviewList() {
+  app.textContent = '載入中…';
+  const entries = dueEntries(),
+    rec = store.get('rec') || {},
+    cache = {},
+    questions = [];
+  for (const [id] of entries) {
+    const type = rec[id]?.type;
+    if (!type) continue;
+    try {
+      cache[type] ||= await N1Q.loadData(type);
+      const q = cache[type].find((q) => q.id === id);
+      if (q) questions.push(q);
+    } catch {}
+  }
+  let passages = [];
+  if (questions.some((q) => q.passageId))
+    try {
+      passages = await N1Q.loadData('passages');
+    } catch {}
+  app.innerHTML = '<h2>今日複習</h2><div id="list"></div><button id="back">返回</button>';
+  if (!questions.length)
+    document.getElementById('list').textContent = '今天沒有到期的題目，去做新題吧。';
+  for (const q of questions) {
+    const p = document.createElement('p'),
+      stage = (store.get('review') || {})[q.id].stage || 0;
+    const plain = q.q.replace(/\{([^{}|]+)\|[^{}]+\}/g, '$1').replace(/<\/?u>/g, '');
+    p.textContent =
+      (typeNames[q.type] || q.type) +
+      ' ' +
+      plain.slice(0, 20) +
+      ' ' +
+      [0, 1, 2].map((i) => (i < stage ? '●' : '○')).join(' ');
+    document.getElementById('list').append(p);
+  }
+  if (questions.length) {
+    const b = document.createElement('button');
+    b.textContent = '開始';
+    b.onclick = () => {
+      initQuiz(questions, passages, 'review');
+      showQuestion();
+    };
+    app.append(b);
+  }
+  document.getElementById('back').onclick = () => go('home');
+}
+function nextQuestion() {
+  clearInterval(quiz.readTimer);
+  quiz.audioState?.audio.pause();
+  quiz.index++;
+  quiz.audioState = null;
+  if (quiz.index === quiz.questions.length) {
+    if (quiz.mode === 'mock') {
+      finishMock(true);
+      return;
+    }
+    app.innerHTML = `<h2>結果</h2><p>答對 ${quiz.score} / ${quiz.questions.length}</p><button id="back">回首頁</button>`;
+    document.getElementById('back').onclick = () => go('home');
+    document.getElementById('back')?.focus();
+  } else {
+    quiz.selected = null;
+    quiz.order = [];
+    quiz.done = false;
+    showQuestion('first');
+  }
+}
+function renderPlayer(q) {
+  if (!quiz.audioState) {
+    const state = (quiz.audioState = {
+      audio: N1Q.createAudio(q.audio),
+      count: 0,
+      ended: false,
+      error: false,
+      readUntil: N1Q.now() + (q.type === 'sokuji' ? 0 : 20000),
+    });
+    for (const event of ['ended', 'error', 'timeupdate', 'canplaythrough'])
+      state.audio.addEventListener(event, () => {
+        if (quiz?.audioState !== state) return;
+        if (event === 'ended') {
+          state.ended = true;
+          state.playing = false;
+        }
+        if (event === 'error') {
+          state.error = true;
+          state.playing = false;
+        }
+        renderPlayer(q);
+      });
+  }
+  const s = quiz.audioState,
+    box = document.getElementById('player'),
+    remain = Math.max(0, Math.ceil((s.readUntil - N1Q.now()) / 1000));
+  box.innerHTML = '';
+  if (remain && !quiz.done) {
+    const p = document.createElement('p');
+    p.textContent = '讀選項 ' + remain + ' 秒';
+    box.append(p);
+    const skip = document.createElement('button');
+    skip.textContent = '略過';
+    skip.onclick = () => {
+      s.readUntil = 0;
+      renderPlayer(q);
+    };
+    box.append(skip);
+    clearInterval(quiz.readTimer);
+    quiz.readTimer = setInterval(() => {
+      if (quiz?.audioState !== s) {
+        clearInterval(quiz.readTimer);
+        return;
+      }
+      renderPlayer(q);
+    }, 250);
+  } else clearInterval(quiz.readTimer);
+  const play = document.createElement('button');
+  play.textContent = '播放';
+  play.disabled = !!remain || (quiz.mode === 'mock' && (s.ended || s.playing));
+  play.onclick = async () => {
+    try {
+      s.playing = true;
+      await s.audio.play();
+      s.count++;
+      s.error = false;
+      renderPlayer(q);
+    } catch {
+      s.playing = false;
+      s.error = true;
+      renderPlayer(q);
+    }
+  };
+  box.append(play);
+  const progress = document.createElement('progress');
+  progress.max = Number.isFinite(s.audio.duration) && s.audio.duration > 0 ? s.audio.duration : 1;
+  progress.value = s.audio.currentTime || 0;
+  box.append(progress);
+  const count = document.createElement('span');
+  count.textContent = '已播 ' + s.count + ' 次';
+  box.append(count);
+  if (quiz.mode === 'mock' && s.ended) {
+    const p = document.createElement('p');
+    p.textContent = '模擬模式只播一次';
+    box.append(p);
+  }
+  if (s.error) {
+    const p = document.createElement('p');
+    p.textContent = '音檔讀不到，請重新整理';
+    box.append(p);
+    const retry = document.createElement('button');
+    retry.textContent = '重試';
+    retry.disabled = !!remain || (quiz.mode === 'mock' && s.ended);
+    retry.onclick = () => play.click();
+    box.append(retry);
+    const speech = document.createElement('button');
+    speech.textContent = '用瀏覽器語音朗讀';
+    speech.disabled = !!remain || (quiz.mode === 'mock' && s.ended);
+    speech.onclick = () => {
+      for (const line of q.script || []) N1Q.speak(line.ja);
+      s.count++;
+      s.ended = true;
+      s.error = false;
+      renderPlayer(q);
+    };
+    box.append(speech);
+  }
+}
+function renderTranscript(q, container) {
+  const title = document.createElement('h3');
+  title.textContent = '逐字稿';
+  container.append(title);
+  const toggle = document.createElement('button');
+  toggle.textContent = '收起翻譯';
+  container.append(toggle);
+  const translations = [];
+  for (const line of q.script) {
+    const p = document.createElement('p');
+    p.innerHTML = renderText(
+      ({ N: '旁白', M: '男', F: '女' }[line.sp] || line.sp) + '：' + line.ja,
+    );
+    const zh = document.createElement('span');
+    zh.className = 'translation';
+    zh.innerHTML = ' ' + renderText(line.zh);
+    p.append(zh);
+    translations.push(zh);
+    container.append(p);
+  }
+  toggle.onclick = () => {
+    const hidden = !translations[0]?.hidden;
+    translations.forEach((x) => (x.hidden = hidden));
+    toggle.textContent = hidden ? '顯示翻譯' : '收起翻譯';
+  };
+  if (q.o[quiz.selected] !== q.a) {
+    const tags = (store.get('causes') || {})[q.id]?.tags || [];
+    for (const tag of ['單字', '文法', '口音', '推理']) {
+      const b = document.createElement('button');
+      b.textContent = tag;
+      b.setAttribute('aria-pressed', String(tags.includes(tag)));
+      b.onclick = () => {
+        const i = tags.indexOf(tag);
+        if (i < 0) tags.push(tag);
+        else tags.splice(i, 1);
+        b.setAttribute('aria-pressed', String(tags.includes(tag)));
+        write('causes', q.id, { tags: [...tags] });
+      };
+      container.append(b);
+    }
+  }
+}
+async function prepareMock() {
+  app.textContent = '載入中…';
+  const counts = {
+      kanji: 2,
+      bunmyaku: 2,
+      iikae: 2,
+      yoho: 2,
+      bunpo: 3,
+      narabe: 2,
+      bunsho: 1,
+      tanbun: 2,
+      chubun: 1,
+      kadai: 2,
+      point: 2,
+      sokuji: 4,
+    },
+    flags = store.get('flags') || [],
+    rec = store.get('rec') || {},
+    questions = [];
+  for (const [type, count] of Object.entries(counts)) {
+    try {
+      const rows = (await N1Q.loadData(type))
+        .filter((q) => !flags.includes(q.id))
+        .sort(
+          (a, b) =>
+            (!rec[a.id] ? 0 : rec[a.id].wrong ? 1 : 2) - (!rec[b.id] ? 0 : rec[b.id].wrong ? 1 : 2),
+        );
+      if (['bunsho', 'chubun'].includes(type)) {
+        if (rows.length)
+          questions.push(
+            ...rows
+              .filter((q) => q.passageId === rows[0].passageId)
+              .sort((a, b) => (a.blank || 0) - (b.blank || 0)),
+          );
+      } else questions.push(...rows.slice(0, count));
+    } catch {}
+  }
+  let passages = [];
+  if (questions.some((q) => q.passageId))
+    try {
+      passages = await N1Q.loadData('passages');
+    } catch {}
+  app.innerHTML =
+    '<h2>分科小模擬</h2><p>共 ' +
+    questions.length +
+    ' 題，限時 40 分鐘，聽解只播一次。</p><button id="start" ' +
+    (!questions.length ? 'disabled' : '') +
+    '>開始</button><button id="back">返回</button>';
+  document.getElementById('back').onclick = () => go('home');
+  document.getElementById('start').onclick = () => {
+    initQuiz(questions, passages, 'mock');
+    quiz.started = N1Q.now();
+    quiz.answers = [];
+    quiz.timer = setInterval(updateTimer, 250);
+    showQuestion();
+  };
+}
+function updateTimer() {
+  if (!quiz || quiz.mode !== 'mock') return;
+  const left = Math.max(0, Math.ceil((2400000 - (N1Q.now() - quiz.started)) / 1000));
+  if (!left) {
+    finishMock();
+    return;
+  }
+  const el = document.getElementById('timer');
+  if (el)
+    el.textContent =
+      String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
+}
+function finishMock(focus) {
+  const session = quiz;
+  if (!session || session.mode !== 'mock') return;
+  clearInterval(session.timer);
+  clearInterval(session.readTimer);
+  session.mode = 'finished';
+  const secs = {};
+  for (const sec of Object.keys(sectionNames)) {
+    const qs = session.questions.filter((q) => q.sec === sec),
+      ok = session.answers.filter((a) => a.q.sec === sec && a.correct).length;
+    secs[sec] = { n: qs.length, ok };
+  }
+  write('mock', 'm' + session.started, {
+    at: session.started,
+    dur: Math.max(0, N1Q.now() - session.started),
+    secs,
+  });
+  app.innerHTML =
+    '<h2>小模擬結果</h2><div id="summary"></div><div id="details"></div><button id="back">回首頁</button>';
+  for (const [sec, v] of Object.entries(secs)) {
+    const div = document.createElement('div');
+    div.innerHTML =
+      meter(sec, v.n, v.ok) +
+      '<p>' +
+      sectionNames[sec] +
+      ' ' +
+      v.ok +
+      ' / ' +
+      v.n +
+      (v.n && v.ok / v.n < 19 / 60 ? ' <span class="error">低於 19/60 參考線</span>' : '') +
+      '</p>';
+    document.getElementById('summary').append(div);
+  }
+  for (const q of session.questions) {
+    const answer = session.answers.find((a) => a.q.id === q.id),
+      d = document.createElement('details'),
+      summary = document.createElement('summary');
+    summary.innerHTML = (answer?.correct ? '答對' : '答錯') + ' ' + renderQuestionLine(q);
+    d.append(summary);
+    const f = (store.get('settings') || {}).furigana !== false && !q.furiganaOff;
+    q.o.forEach((o, i) => {
+      const p = document.createElement('p');
+      p.innerHTML = renderText(o, { furigana: f }) + '：' + renderText(q.whyEach?.[i] || '', { furigana: f });
+      if (o === q.a) p.className = 'correct';
+      else if (answer?.picked === o) p.className = 'incorrect';
+      d.append(p);
+    });
+    if (q.script)
+      for (const line of q.script) {
+        const p = document.createElement('p');
+        p.innerHTML = renderText(
+          ({ N: '旁白', M: '男', F: '女' }[line.sp] || line.sp) + '：' + line.ja + ' ' + line.zh,
+        );
+        d.append(p);
+      }
+    document.getElementById('details').append(d);
+  }
+  document.getElementById('back').onclick = () => go('home');
+  if (focus) document.getElementById('back')?.focus();
+}
+Object.assign(N1Q, {
+  api,
+  write,
+  syncNow,
+  go,
+  loadData,
+  exportProgress,
+  importProgress,
+  renderText,
+  renderQuestionLine,
+  recordAnswer,
+  startQuiz,
+  toast,
+  speak,
+  reviewList,
+  prepareMock,
+  updateTimer,
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) syncNow();
+});
+if (/^https?:$/.test(location.protocol) && 'serviceWorker' in navigator)
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+go(store.get('player') ? 'home' : 'login');
+</script></body></html>
