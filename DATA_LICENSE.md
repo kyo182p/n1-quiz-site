@@ -12,7 +12,9 @@
 | --- | --- |
 | VOICEVOX:ナースロボ＿タイプＴ | https://www.krnr.top/rules |
 | VOICEVOX:玄野武宏 | https://www.virvoxproject.com/voicevoxの利用規約 |
-| VOICEVOX:冥鳴ひまり | https://meimeihimari.wixsite.com/himari/terms-of-use |
+| VOICEVOX:WhiteCUL | https://www.whitecul.com/guideline（2026-12 細則頁讀不到，見 scripts/tts/policies/WhiteCUL.md） |
+
+音檔再利用（下載後轉載、改作、再散布）須遵守 VOICEVOX 利用規約與各角色規約，並保留上表的 credit 標示（VOICEVOX 利用規約「許諾內容」第 3 條：允許別人使用音檔時，要讓對方也負同樣義務）。
 
 VOICEVOX 本體的利用規約：https://voicevox.hiroshiba.jp/term/ 。`audio/ab/` 是選聲線時的試聽檔，只留在 repo、不隨網站發布，它用到的角色與規約重點見 [audio/ab/README.md](audio/ab/README.md)。
 
