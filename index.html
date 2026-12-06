@@ -16,6 +16,7 @@ select,textarea{padding:8px;border:1px solid var(--line);border-radius:8px;backg
 const CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbwQjVewENFZrnySsFtEuBB_Sc0UubHb_HslrFt8T2adBN7oY3Jwo10prcFv_tyBwJ1J/exec' };
 const sections = ['rec', 'review', 'causes', 'mock', 'meta'];
 const causeTags = ['單字', '文法', '口音', '推理'];
+const listeningTypes = ['sokuji', 'kadai', 'point'];
 const store = {
   get(n) {
     try {
@@ -349,7 +350,7 @@ function showQuestion(focus) {
   }
   app.innerHTML = `<p>${quiz.index + 1} / ${quiz.questions.length}</p><div id="timer"></div><div id="passage"></div><div id="question"></div><div id="player"></div><div id="slots"></div><div id="options"></div><div id="actions"></div>`;
   if (quiz.mode === 'mock') updateTimer();
-  if (['sokuji', 'kadai', 'point'].includes(q.type)) renderPlayer(q);
+  if (listeningTypes.includes(q.type)) renderPlayer(q);
   const passage = quiz.passages.find((p) => p.id === q.passageId);
   if (passage) {
     const box = document.getElementById('passage');
@@ -478,7 +479,7 @@ function showQuestion(focus) {
     button(
       '確定',
       () => {
-        const picked = q.type === 'narabe' ? q.o[quiz.order[q.starPos - 1]] : q.o[quiz.selected];
+        const picked = pickedAnswer(q);
         const correct = picked === q.a;
         recordAnswer(q, picked, correct);
         if (correct) quiz.score++;
@@ -504,6 +505,7 @@ function showQuestion(focus) {
       p.innerHTML = renderText(q.credit, { furigana: f });
       actions.append(p);
     }
+    renderCauseButtons(q, pickedAnswer(q), actions);
     button('回報這題', () => reportQuestion(q));
     button(quiz.index === quiz.questions.length - 1 ? '看結果' : '下一題', nextQuestion);
   }
@@ -519,6 +521,9 @@ function showQuestion(focus) {
   else if (focus === 'next') target = actions.querySelector('button:last-of-type');
   else if (focus === 'toggle') target = document.querySelector('#passage input[type=checkbox]');
   target?.focus();
+}
+function pickedAnswer(q) {
+  return q.type === 'narabe' ? q.o[quiz.order[q.starPos - 1]] : q.o[quiz.selected];
 }
 function reportQuestion(q) {
   const dialog = document.createElement('div');
@@ -918,10 +923,18 @@ function renderTranscript(q, container) {
     translations.forEach((x) => (x.hidden = hidden));
     toggle.textContent = hidden ? '顯示翻譯' : '收起翻譯';
   };
-  if (q.o[quiz.selected] !== q.a) {
-    const tags = (store.get('causes') || {})[q.id]?.tags || [];
-    for (const tag of causeTags) {
+}
+function renderCauseButtons(q, picked, container) {
+  if (picked === q.a) return;
+  const note = document.createElement('p');
+  note.className = 'note';
+  note.textContent = '這題錯在哪？（可複選）';
+  container.append(note);
+  const tags = (store.get('causes') || {})[q.id]?.tags || [];
+  for (const tag of causeTags) {
+      if (tag === '口音' && !listeningTypes.includes(q.type)) continue;
       const b = document.createElement('button');
+      b.className = 'cause-tag';
       b.textContent = tag;
       b.setAttribute('aria-pressed', String(tags.includes(tag)));
       b.onclick = () => {
@@ -932,7 +945,6 @@ function renderTranscript(q, container) {
         write('causes', q.id, { tags: [...tags] });
       };
       container.append(b);
-    }
   }
 }
 async function prepareMock() {
