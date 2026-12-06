@@ -59,19 +59,19 @@ window.__n1qData("manifest",{
       "sec": "choukai",
       "count": 10,
       "file": "sokuji.json",
-      "hash": "1dbc4e72f78f"
+      "hash": "bbcfd6d138e9"
     },
     "kadai": {
       "sec": "choukai",
       "count": 10,
       "file": "kadai.json",
-      "hash": "01eaba87a3d7"
+      "hash": "d3fb0aa34c87"
     },
     "point": {
       "sec": "choukai",
       "count": 10,
       "file": "point.json",
-      "hash": "2535928db672"
+      "hash": "60b13892c93e"
     }
   },
   "passages": {
